@@ -1,0 +1,59 @@
+# Manash - Vercel Production Environment Variables
+# Configure these in Vercel Dashboard > Settings > Environment Variables
+
+# ==========================================
+# REQUIRED - Authentication
+# ==========================================
+# Generate with: openssl rand -base64 32
+NEXTAUTH_SECRET=your_32_character_minimum_secret_key_here
+
+# Your production URL (e.g., https://manash.vercel.app or custom domain)
+NEXTAUTH_URL=https://your-domain.vercel.app
+
+# ==========================================
+# REQUIRED - Database (PostgreSQL recommended for production)
+# ==========================================
+# PostgreSQL connection string
+DATABASE_URL=postgresql://username:password@host:5432/manash?schema=public
+
+# ==========================================
+# OPTIONAL - Email (SMTP)
+# ==========================================
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+SMTP_FROM=noreply@manash.ly
+
+# ==========================================
+# OPTIONAL - Payment Gateway (PayMob)
+# ==========================================
+PAYMOB_API_KEY=your_api_key
+PAYMOB_INTEGRATION_ID=your_integration_id
+PAYMOB_IFRAME_ID=your_iframe_id
+PAYMOB_MERCHANT_ID=your_merchant_id
+PAYMOB_TEST_MODE=true
+
+# ==========================================
+# OPTIONAL - Cloud Storage
+# ==========================================
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+# ==========================================
+# OPTIONAL - Monitoring
+# ==========================================
+ALERT_EMAIL=alerts@manash.ly
+SENTRY_DSN=
+
+# ==========================================
+# OPTIONAL - Rollout Settings
+# ==========================================
+INSTRUCTOR_EMAIL=instructor@manash.ly
+
+# ==========================================
+# ENVIRONMENT
+# ==========================================
+NODE_ENV=production
+NEXT_PUBLIC_APP_URL=https://your-domain.vercel.app
