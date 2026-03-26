@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String?
+  role          String    @default("STUDENT")
+  avatar        String?
+  emailVerified DateTime?
+  verificationToken String?
+  tokenExpiry   DateTime?
+  resetToken    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  courses       Course[]  @relation("InstructorCourses")
+  enrollments   Enrollment[]
+  progress      Progress[]
+  quizResults   QuizResult[]
+  supportTickets Ticket[] @relation("UserTickets")
+
+  @@index([email])
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Course {
+  id            String    @id @default(cuid())
+  title         String
+  description   String
+  discipline    String
+  level         String    @default("Beginner")
+  price         Float     @default(0)
+  thumbnail     String?
+  status        String    @default("DRAFT")
+  version       Int       @default(1)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  publishedAt   DateTime?
+  archivedAt    DateTime?
+
+  instructorId  String
+  instructor    User      @relation("InstructorCourses", fields: [instructorId], references: [id])
+  modules       Module[]
+  enrollments   Enrollment[]
+
+  @@index([title])
+  @@index([discipline])
+  @@index([level])
+  @@index([instructorId])
+  @@index([createdAt])
+  @@index([status])
+  @@index([discipline, level])
+}
+
+model Enrollment {
+  id            String    @id @default(cuid())
+  userId        String
+  courseId      String
+  enrolledAt    DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+  @@index([enrolledAt])
+}
+
+model Module {
+  id            String    @id @default(cuid())
+  title         String
+  order         Int
+  courseId      String
+  
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons       Lesson[]
+
+  @@index([courseId])
+  @@index([order])
+}
+
+model Lesson {
+  id            String    @id @default(cuid())
+  title         String
+  type          String
+  contentUrl    String?
+  duration      Int?
+  order         Int
+  moduleId      String
+
+  module        Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress      Progress[]
+
+  @@index([moduleId])
+  @@index([type])
+  @@index([order])
+}
+
+model Progress {
+  id            String    @id @default(cuid())
+  userId        String
+  lessonId       String
+  completed     Boolean   @default(false)
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson        Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+  @@index([completed])
+}
+
+model QuizResult {
+  id            String    @id @default(cuid())
+  userId        String
+  quizId        String
+  score         Float
+  completedAt   DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([quizId])
+  @@index([completedAt])
+}
+
+model Ticket {
+  id            String    @id @default(cuid())
+  userId        String
+  subject       String
+  description   String
+  category      String
+  priority      String    @default("MEDIUM")
+  status        String    @default("OPEN")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  resolvedAt    DateTime?
+
+  user          User      @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([priority])
+}
+
+model Certificate {
+  id              String    @id @default(cuid())
+  userId          String
+  courseId        String
+  verificationCode String   @unique
+  issuedAt        DateTime  @default(now())
+
+  @@index([userId])
+  @@index([courseId])
+  @@index([verificationCode])
+}
